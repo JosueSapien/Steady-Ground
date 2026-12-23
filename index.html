@@ -708,7 +708,20 @@
     <section id="panel-relationships" class="panel hidden" role="tabpanel">
       <div class="card">
         <h2>Relationships &amp; Boundaries</h2>
-        <p class="sub">Clear, calm boundaries for family, friends, and tense moments—plus a 60-second breathing reset and trusted contacts.</p>
+        <p class="sub">Pick who this boundary is for—Friend, Relationship, Family, or Custom—and write what helps you stay calm and clear.</p>
+        <div class="field">
+          <label for="relBoundaryCategory">Who is this boundary for?</label>
+          <select id="relBoundaryCategory">
+            <option value="Friend">Friend</option>
+            <option value="Relationship">Relationship</option>
+            <option value="Family">Family</option>
+            <option value="Custom">Custom</option>
+          </select>
+        </div>
+        <div id="relCustomCategoryField" class="field hidden">
+          <label for="relCustomCategoryInput">Custom category name</label>
+          <input id="relCustomCategoryInput" type="text" placeholder="Type your own (e.g., Coworker, Neighbor, Roommate)" />
+        </div>
         <div class="field">
           <label for="relNote1">What I need to stay calm in relationships today</label>
           <textarea id="relNote1" placeholder="e.g., Take a 10-minute pause before replying when emotions run high..."></textarea>
@@ -777,7 +790,20 @@
     <section id="panel-work" class="panel hidden" role="tabpanel">
       <div class="card">
         <h2>Work Boundaries</h2>
-        <p class="sub">Protect your evenings, days off, and mental bandwidth from work spillover.</p>
+        <p class="sub">Pick a work focus—Hours &amp; Alerts, Team &amp; Expectations, Stress &amp; Pace, or Custom—and set clear boundaries.</p>
+        <div class="field">
+          <label for="workBoundaryCategory">What area of work is this for?</label>
+          <select id="workBoundaryCategory">
+            <option value="Hours & Alerts">Hours &amp; Alerts</option>
+            <option value="Team & Expectations">Team &amp; Expectations</option>
+            <option value="Stress & Pace">Stress &amp; Pace</option>
+            <option value="Custom">Custom</option>
+          </select>
+        </div>
+        <div id="workCustomCategoryField" class="field hidden">
+          <label for="workCustomCategoryInput">Custom work category name</label>
+          <input id="workCustomCategoryInput" type="text" placeholder="Type your own (e.g., After Shift, Projects, Travel)" />
+        </div>
         <div class="field">
           <label for="workNote1">Off-hours &amp; notification boundary</label>
           <textarea id="workNote1" placeholder="e.g., Silence work alerts after shift ends; check messages only during work hours..."></textarea>
@@ -1203,7 +1229,16 @@
             { id: "m_2", text: "Used a calm reset instead of reacting", kind: "small", done: false, createdAt: todayDateStr() },
             { id: "m_3", text: "First full week staying steady", kind: "big", done: false, createdAt: todayDateStr() }
           ],
-          boundaries: { rel1: "", rel2: "", work1: "", work2: "" },
+          boundaries: {
+            relCategory: "Friend",
+            relCustomCategory: "",
+            rel1: "",
+            rel2: "",
+            workCategory: "Hours & Alerts",
+            workCustomCategory: "",
+            work1: "",
+            work2: ""
+          },
           contacts: [],
           custom: {
             soberLabel: "Sober Days",
@@ -1288,8 +1323,12 @@
               })
             : def.milestones,
           boundaries: {
+            relCategory: String(s.boundaries && s.boundaries.relCategory || "Friend"),
+            relCustomCategory: String(s.boundaries && s.boundaries.relCustomCategory || ""),
             rel1: String(s.boundaries && s.boundaries.rel1 || ""),
             rel2: String(s.boundaries && s.boundaries.rel2 || ""),
+            workCategory: String(s.boundaries && s.boundaries.workCategory || "Hours & Alerts"),
+            workCustomCategory: String(s.boundaries && s.boundaries.workCustomCategory || ""),
             work1: String(s.boundaries && s.boundaries.work1 || ""),
             work2: String(s.boundaries && s.boundaries.work2 || "")
           },
@@ -1857,11 +1896,22 @@
         });
       }
 
+      function syncCustomBoundaryFields() {
+        setHidden("relCustomCategoryField", getVal("relBoundaryCategory") !== "Custom");
+        setHidden("workCustomCategoryField", getVal("workBoundaryCategory") !== "Custom");
+      }
+
       function renderBoundaries() {
+        setVal("relBoundaryCategory", state.boundaries.relCategory || "Friend");
+        setVal("relCustomCategoryInput", state.boundaries.relCustomCategory || "");
         setVal("relNote1", state.boundaries.rel1);
         setVal("relNote2", state.boundaries.rel2);
+
+        setVal("workBoundaryCategory", state.boundaries.workCategory || "Hours & Alerts");
+        setVal("workCustomCategoryInput", state.boundaries.workCustomCategory || "");
         setVal("workNote1", state.boundaries.work1);
         setVal("workNote2", state.boundaries.work2);
+        syncCustomBoundaryFields();
       }
 
       function renderContacts() {
@@ -2310,21 +2360,33 @@
         // Relationships & Breathing Reset
         bindClick("startBreathBtn", startBreathing);
         bindClick("stopBreathBtn", stopBreathing);
+        bind("relBoundaryCategory", "change", syncCustomBoundaryFields);
         bindClick("saveRelBtn", function () {
           pushUndo();
+          var cat = getVal("relBoundaryCategory") || "Friend";
+          var customCat = getVal("relCustomCategoryInput").trim();
+          state.boundaries.relCategory = cat;
+          state.boundaries.relCustomCategory = customCat;
           state.boundaries.rel1 = getVal("relNote1");
           state.boundaries.rel2 = getVal("relNote2");
           saveState();
-          say("Relationship boundaries saved.");
+          var activeLabel = cat === "Custom" && customCat ? customCat : cat;
+          say("Relationship boundaries saved (" + activeLabel + ").");
         });
 
         // Work Boundaries
+        bind("workBoundaryCategory", "change", syncCustomBoundaryFields);
         bindClick("saveWorkBtn", function () {
           pushUndo();
+          var cat = getVal("workBoundaryCategory") || "Hours & Alerts";
+          var customCat = getVal("workCustomCategoryInput").trim();
+          state.boundaries.workCategory = cat;
+          state.boundaries.workCustomCategory = customCat;
           state.boundaries.work1 = getVal("workNote1");
           state.boundaries.work2 = getVal("workNote2");
           saveState();
-          say("Work boundaries saved.");
+          var activeLabel = cat === "Custom" && customCat ? customCat : cat;
+          say("Work boundaries saved (" + activeLabel + ").");
         });
 
         // Contacts
