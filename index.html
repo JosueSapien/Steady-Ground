@@ -1,0 +1,2549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#35593e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Steady Ground" />
+  <title>Steady Ground — Offline-First Recovery Workbench</title>
+  <style>
+    /* =====================================================================
+       STEADY GROUND — Calm, Accessible, Mobile-First Design Tokens
+       100% self-contained: zero external fonts, zero CDNs, offline-first.
+       ===================================================================== */
+    :root {
+      --bg: #f3f5f1;
+      --surface: #ffffff;
+      --surface-alt: #e9eee6;
+      --surface-warm: #f8f6f0;
+      --border: #cfd7cb;
+      --border-strong: #96a490;
+      --text: #1c261f;
+      --muted: #506055;
+      --accent: #35593e;
+      --accent-hover: #28452f;
+      --accent-soft: #e1ece2;
+      --accent-ink: #ffffff;
+      --warn: #8c4a1b;
+      --warn-bg: #fdf1e6;
+      --warn-border: #e5bfa0;
+      --danger: #8f2d2d;
+      --danger-bg: #faeaea;
+      --radius: 16px;
+      --radius-sm: 12px;
+      --shadow: 0 2px 10px rgba(28, 38, 31, 0.06);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --base-size: 16px;
+    }
+
+    html.text-large { --base-size: 18px; }
+    html.text-compact { --base-size: 14.5px; }
+
+    html.high-contrast {
+      --bg: #ffffff;
+      --surface: #ffffff;
+      --surface-alt: #eef2ed;
+      --surface-warm: #f5f5f5;
+      --border: #4a554c;
+      --border-strong: #111812;
+      --text: #000000;
+      --muted: #222a24;
+      --accent: #14361d;
+      --accent-hover: #0a1f0f;
+      --accent-soft: #d8e5da;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font);
+      font-size: var(--base-size);
+      line-height: 1.5;
+      color: var(--text);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      padding: 12px 12px 64px;
+    }
+
+    .hidden { display: none !important; }
+
+    .app-shell {
+      max-width: 840px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Banners */
+    .banner {
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-warm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.92rem;
+    }
+    .banner-warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn);
+    }
+    .banner-sage {
+      background: var(--accent-soft);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    /* Header */
+    .app-header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      letter-spacing: -0.02em;
+      color: var(--accent);
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    /* Low-Battery Quick Bar */
+    .quick-bar {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (max-width: 520px) {
+      .quick-bar { grid-template-columns: 1fr; }
+    }
+
+    /* Navigation Tabs (All 7 Recovery Modules) */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px;
+      box-shadow: var(--shadow);
+    }
+    .tab-btn {
+      flex: 1 1 auto;
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .tab-btn:hover { background: var(--surface-alt); color: var(--text); }
+    .tab-btn[aria-selected="true"] {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    /* Live Status Line */
+    .status-line {
+      min-height: 24px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+    }
+    .status-line.is-active {
+      color: var(--accent);
+      border-style: solid;
+      border-color: var(--border-strong);
+      background: var(--accent-soft);
+      font-weight: 600;
+    }
+
+    /* Panels & Cards */
+    .panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .card h2 {
+      margin: 0 0 6px;
+      font-size: 1.2rem;
+      color: var(--text);
+    }
+    .card h3 {
+      margin: 0 0 6px;
+      font-size: 1.02rem;
+      color: var(--text);
+    }
+    .sub {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin: 0 0 12px;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 640px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    /* Buttons */
+    button, .btn-link {
+      font-family: inherit;
+      font-size: 0.93rem;
+      font-weight: 600;
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: background 0.15s ease, transform 0.05s ease;
+    }
+    button:active, .btn-link:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-soft {
+      background: var(--accent-soft);
+      border-color: var(--border-strong);
+      color: var(--accent);
+    }
+    .btn-warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn);
+    }
+    .btn-danger {
+      background: var(--danger-bg);
+      border-color: #d9a0a0;
+      color: var(--danger);
+    }
+    .btn-sm {
+      min-height: 38px;
+      padding: 6px 11px;
+      font-size: 0.85rem;
+    }
+
+    /* Form Controls */
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+    input[type="text"],
+    input[type="tel"],
+    input[type="date"],
+    input[type="password"],
+    textarea,
+    select {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.95rem;
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+    }
+    textarea { min-height: 92px; resize: vertical; }
+    .field { margin-bottom: 10px; }
+
+    /* Lists */
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .list-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      background: var(--surface-warm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .list-item.is-done {
+      opacity: 0.72;
+      background: var(--surface-alt);
+    }
+    .list-item.is-done .item-text { text-decoration: line-through; }
+    .item-main {
+      flex: 1 1 200px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .item-text {
+      font-weight: 500;
+      word-break: break-word;
+    }
+    .item-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--border);
+    }
+
+    /* Focus Card */
+    .focus-card {
+      background: var(--accent-soft);
+      border: 2px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 22px 18px;
+      text-align: center;
+    }
+    .focus-step-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin: 12px 0 18px;
+      color: var(--text);
+    }
+
+    /* Sober Timer */
+    .sober-readout {
+      background: var(--accent-soft);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 20px 16px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .sober-big {
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.1;
+    }
+    .sober-sub {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-top: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Breathing Reset */
+    .breath-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 20px;
+      text-align: center;
+    }
+    .breath-circle {
+      width: 118px;
+      height: 118px;
+      border-radius: 50%;
+      margin: 12px auto;
+      background: var(--accent);
+      color: var(--accent-ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1rem;
+      transition: transform 4s ease-in-out;
+    }
+    .breath-circle.expand { transform: scale(1.2); }
+
+    /* QR Code Display */
+    .qr-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 18px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-top: 12px;
+    }
+    canvas#qrCanvas {
+      width: 240px;
+      max-width: 100%;
+      height: auto;
+      image-rendering: pixelated;
+      background: #ffffff;
+      border-radius: 6px;
+    }
+
+    /* Collapsible Guide */
+    details {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      background: var(--surface-warm);
+      margin-top: 10px;
+    }
+    summary {
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--accent);
+      min-height: 32px;
+      display: flex;
+      align-items: center;
+    }
+
+    /* Self-Test Output */
+    pre.diag-out {
+      background: #1a241d;
+      color: #e9eee6;
+      padding: 14px;
+      border-radius: var(--radius-sm);
+      overflow-x: auto;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      margin: 10px 0 0;
+    }
+
+    /* Optional Local PIN Lock Overlay */
+    .pin-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(28, 38, 31, 0.94);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .pin-card {
+      width: 100%;
+      max-width: 360px;
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+      text-align: center;
+    }
+
+    /* Print Support */
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff; padding: 0; }
+      .card { box-shadow: none; border: 1px solid #888; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Optional Local PIN Lock Screen -->
+  <div id="pinOverlay" class="pin-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
+    <div class="pin-card">
+      <h2 id="pinTitle">Steady Ground is Locked</h2>
+      <p class="sub">Enter your local PIN to open your workbench.</p>
+      <div class="field">
+        <label for="pinUnlockInput" class="hidden">PIN</label>
+        <input id="pinUnlockInput" type="password" inputmode="numeric" placeholder="Enter PIN" autocomplete="off" />
+      </div>
+      <div class="row" style="justify-content:center;">
+        <button id="pinUnlockBtn" class="btn-primary" type="button">Unlock</button>
+      </div>
+      <p id="pinErrorMsg" class="sub" style="color:var(--danger); margin-top:8px;"></p>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- In-App Browser Detection Banner -->
+    <div id="inAppBanner" class="banner banner-warn hidden no-print" role="status">
+      <div>
+        <strong>Heads up:</strong> You may be inside an app's built-in browser. For <strong>Add to Home Screen</strong> and reliable saving, open this page in <strong>Safari</strong> (iPhone) or <strong>Chrome</strong> (Android).
+      </div>
+      <button id="dismissInAppBtn" class="btn-sm" type="button">Dismiss</button>
+    </div>
+
+    <!-- Safe Repair / Error Banner -->
+    <div id="errorBanner" class="banner banner-warn hidden no-print" role="alert">
+      <span id="errorBannerText">Something hiccuped, but your saved data is protected.</span>
+      <button id="repairNowBtn" class="btn-warn btn-sm" type="button">Run Safe Repair</button>
+    </div>
+
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <h1>Steady Ground</h1>
+        <p>Offline-first recovery workbench · Free, private &amp; yours to keep</p>
+      </div>
+      <div class="row no-print">
+        <button id="undoBtn" class="btn-soft btn-sm" type="button" disabled>Undo Last Change</button>
+      </div>
+    </header>
+
+    <!-- Low-Battery Quick Bar -->
+    <section class="quick-bar no-print" aria-label="Low-Battery Quick Bar">
+      <button id="qbCalmBtn" class="btn-soft" type="button">Calm Down Now</button>
+      <button id="qbCheckInBtn" class="btn-primary" type="button">Check In Today</button>
+      <button id="qbDoNextBtn" class="btn-soft" type="button">Do Next Step</button>
+    </section>
+
+    <!-- Live Status Line -->
+    <div id="statusLine" class="status-line no-print" role="status" aria-live="polite">
+      Ready on this device. All data stays local.
+    </div>
+
+    <!-- 7 Recovery Modules -->
+    <nav class="tabs no-print" role="tablist" aria-label="Steady Ground Recovery Modules">
+      <button class="tab-btn" role="tab" data-tab="steps" aria-selected="true" type="button">One Step</button>
+      <button class="tab-btn" role="tab" data-tab="sober" aria-selected="false" type="button">Sober Days</button>
+      <button class="tab-btn" role="tab" data-tab="milestones" aria-selected="false" type="button">Milestones</button>
+      <button class="tab-btn" role="tab" data-tab="relationships" aria-selected="false" type="button">Relationships &amp; Boundaries</button>
+      <button class="tab-btn" role="tab" data-tab="work" aria-selected="false" type="button">Work Boundaries</button>
+      <button class="tab-btn" role="tab" data-tab="share" aria-selected="false" type="button">Share &amp; Phone</button>
+      <button class="tab-btn" role="tab" data-tab="customize" aria-selected="false" type="button">Customize</button>
+    </nav>
+
+    <!-- =================================================================
+         MODULE 1: ONE STEP
+         ================================================================= -->
+    <main id="panel-steps" class="panel" role="tabpanel">
+      <section class="card">
+        <h2>One Step</h2>
+        <p class="sub">Choose a calm preset or add your own small step. Focus mode isolates one step at a time when energy is low.</p>
+
+        <div class="row" style="margin-bottom:10px;">
+          <button class="btn-sm preset-btn" data-preset="morning" type="button">Morning Reset</button>
+          <button class="btn-sm preset-btn" data-preset="heavy" type="button">Heavy Day</button>
+          <button class="btn-sm preset-btn" data-preset="afterwork" type="button">After Work</button>
+          <button class="btn-sm preset-btn" data-preset="errands" type="button">Simple Errands</button>
+        </div>
+
+        <div class="row" style="margin-bottom:12px;">
+          <button id="focusModeBtn" class="btn-primary" type="button">Focus on Only This Step</button>
+          <button id="doneForTodayBtn" class="btn-soft" type="button">Done for Today</button>
+        </div>
+
+        <div id="focusBox" class="focus-card hidden">
+          <span class="badge">Right Now</span>
+          <div id="focusStepText" class="focus-step-title">All caught up!</div>
+          <div class="row" style="justify-content:center;">
+            <button id="focusCompleteBtn" class="btn-primary" type="button">Mark Done &amp; Next</button>
+            <button id="focusExitBtn" type="button">Back to Full List</button>
+          </div>
+        </div>
+
+        <div id="allDoneBanner" class="banner banner-sage hidden" style="margin-bottom:10px;">
+          <strong>All Done!</strong> Every step on this list is complete. Take a quiet breather or switch lists whenever you're ready.
+        </div>
+
+        <div id="stepsList" class="item-list"></div>
+
+        <form id="addStepForm" class="row" style="margin-top:12px;">
+          <input id="newStepInput" type="text" placeholder="Add a small custom step..." style="flex:1 1 200px;" />
+          <button class="btn-primary" type="submit">Add Step</button>
+        </form>
+      </section>
+    </main>
+
+    <!-- =================================================================
+         MODULE 2: SOBER DAYS (Live Per-Second Counter & Non-Shaming Reset)
+         ================================================================= -->
+    <section id="panel-sober" class="panel hidden" role="tabpanel">
+      <div class="card">
+        <h2 id="soberHeadingText">Sober Days</h2>
+        <p class="sub">No guilt, no perfection required. Every check-in and every restart is part of building steady ground.</p>
+
+        <div class="sober-readout">
+          <div id="soberDaysBig" class="sober-big">Day 1</div>
+          <div id="soberElapsedSub" class="sober-sub">0d · 00h · 00m · 00s</div>
+          <p id="soberStartDisplay" class="sub" style="margin:6px 0 0;"></p>
+        </div>
+
+        <div class="row" style="margin-bottom:12px;">
+          <button id="soberCheckInBtn" class="btn-primary" type="button">Check In Today</button>
+          <button id="soberDayOneBtn" class="btn-soft" type="button">Today counts as Day 1</button>
+          <button id="soberEditStartBtn" type="button">Edit Start Date</button>
+          <button id="soberResetOpenBtn" class="btn-warn" type="button">Reset Day Counter (Fresh Start)</button>
+        </div>
+
+        <p id="soberCheckInStatus" class="sub"></p>
+
+        <!-- Edit Start Date -->
+        <div id="editStartBox" class="banner hidden" style="flex-direction:column; align-items:stretch;">
+          <label for="startDateInput">Choose Start Date</label>
+          <input id="startDateInput" type="date" />
+          <div class="row">
+            <button id="saveStartDateBtn" class="btn-primary btn-sm" type="button">Save Date</button>
+            <button id="cancelStartDateBtn" class="btn-sm" type="button">Cancel</button>
+          </div>
+        </div>
+
+        <!-- Non-Shaming Fresh Start Reset -->
+        <div id="freshStartBox" class="banner banner-warn hidden" style="flex-direction:column; align-items:stretch;">
+          <strong>Fresh Start — Zero Shame</strong>
+          <p class="sub" style="margin:4px 0;">Your previous stretch is saved under past stretches so nothing is erased. Starting again takes courage.</p>
+          <div class="field">
+            <label for="freshStartNoteInput">Optional note for this fresh start</label>
+            <input id="freshStartNoteInput" type="text" placeholder="e.g., Learning from today, reaching out sooner" />
+          </div>
+          <label class="row" style="font-weight:500; cursor:pointer; margin-bottom:8px;">
+            <input id="freshStartWinChk" type="checkbox" checked style="width:20px; height:20px;" />
+            Log a Small Win for choosing a fresh start
+          </label>
+          <div class="row">
+            <button id="confirmFreshStartBtn" class="btn-warn btn-sm" type="button">Confirm Fresh Start</button>
+            <button id="cancelFreshStartBtn" class="btn-sm" type="button">Keep Current Count</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Stretches &amp; Check-In History</h3>
+        <p id="soberSummaryStats" class="sub"></p>
+        <div id="pastStretchesList" class="item-list"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         MODULE 3: MILESTONES (Small Wins & Big Accomplishments)
+         ================================================================= -->
+    <section id="panel-milestones" class="panel hidden" role="tabpanel">
+      <div class="card">
+        <h2>Milestones</h2>
+        <p class="sub">Track Small Wins alongside Big Accomplishments. Timestamps are saved locally, and you can undo anytime.</p>
+
+        <form id="addMilestoneForm" class="row" style="margin-bottom:12px;">
+          <input id="milestoneTitleInput" type="text" placeholder="Add a win or milestone..." style="flex:1 1 200px;" />
+          <select id="milestoneKindSelect" style="width:auto; min-width:175px;">
+            <option value="small">Small Win</option>
+            <option value="big">Big Accomplishment</option>
+          </select>
+          <button class="btn-primary" type="submit">Add Milestone</button>
+        </form>
+
+        <div class="grid-2">
+          <div>
+            <h3>Small Wins <span id="smallWinCount" class="badge">0</span></h3>
+            <div id="smallWinsList" class="item-list"></div>
+          </div>
+          <div>
+            <h3>Big Accomplishments <span id="bigWinCount" class="badge">0</span></h3>
+            <div id="bigWinsList" class="item-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         MODULE 4: RELATIONSHIPS & BOUNDARIES (Plus 60s Calm Reset & Trusted People)
+         ================================================================= -->
+    <section id="panel-relationships" class="panel hidden" role="tabpanel">
+      <div class="card">
+        <h2>Relationships &amp; Boundaries</h2>
+        <p class="sub">Clear, calm boundaries for family, friends, and tense moments—plus a 60-second breathing reset and trusted contacts.</p>
+        <div class="field">
+          <label for="relNote1">What I need to stay calm in relationships today</label>
+          <textarea id="relNote1" placeholder="e.g., Take a 10-minute pause before replying when emotions run high..."></textarea>
+        </div>
+        <div class="field">
+          <label for="relNote2">A boundary I am practicing with people around me</label>
+          <textarea id="relNote2" placeholder="e.g., Saying 'I want to talk about this when we're both calmer' and stepping away..."></textarea>
+        </div>
+        <button id="saveRelBtn" class="btn-primary btn-sm" type="button">Save Relationship Boundaries</button>
+      </div>
+
+      <div id="calmResetCard" class="card">
+        <h3>60-Second Calm Breathing Reset</h3>
+        <p class="sub">Follow the gentle 4-second In / Hold / Out rhythm for one quiet minute.</p>
+        <div class="breath-box">
+          <div id="breathCircle" class="breath-circle">Ready</div>
+          <div id="breathSeconds" style="font-size:1.35rem; font-weight:700; font-variant-numeric:tabular-nums;">60s</div>
+          <p id="breathCue" class="sub" style="margin:4px 0 12px;">Tap Start to begin a calm 4-4-4 rhythm.</p>
+          <div class="row" style="justify-content:center;">
+            <button id="startBreathBtn" class="btn-primary" type="button">Start 60-Second Reset</button>
+            <button id="stopBreathBtn" type="button">Stop</button>
+          </div>
+        </div>
+        <div class="banner banner-sage" style="margin-top:12px;">
+          <div>
+            <strong>5-4-3-2-1 Grounding:</strong> Name 5 things you see, 4 you feel, 3 you hear, 2 you smell, and 1 slow breath right now.
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>People I Trust</h3>
+        <p class="sub">Safe contacts stored strictly on your device with quick Call or Text links.</p>
+
+        <form id="contactForm" class="grid-2" style="margin-bottom:12px;">
+          <input id="contactEditId" type="hidden" />
+          <div class="field">
+            <label for="contactNameInput">Name</label>
+            <input id="contactNameInput" type="text" placeholder="e.g., Jordan" required />
+          </div>
+          <div class="field">
+            <label for="contactRoleInput">Role</label>
+            <input id="contactRoleInput" type="text" placeholder="e.g., Friend, Sponsor, Sibling" />
+          </div>
+          <div class="field">
+            <label for="contactPhoneInput">Phone (optional)</label>
+            <input id="contactPhoneInput" type="tel" placeholder="e.g., 555-0148" />
+          </div>
+          <div class="field">
+            <label for="contactNoteInput">Note (optional)</label>
+            <input id="contactNoteInput" type="text" placeholder="e.g., Best to text first" />
+          </div>
+          <div class="row" style="grid-column: 1 / -1;">
+            <button id="saveContactBtn" class="btn-primary" type="submit">Add Contact</button>
+            <button id="cancelContactEditBtn" class="hidden" type="button">Cancel Edit</button>
+          </div>
+        </form>
+
+        <div id="contactsList" class="item-list"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         MODULE 5: WORK BOUNDARIES
+         ================================================================= -->
+    <section id="panel-work" class="panel hidden" role="tabpanel">
+      <div class="card">
+        <h2>Work Boundaries</h2>
+        <p class="sub">Protect your evenings, days off, and mental bandwidth from work spillover.</p>
+        <div class="field">
+          <label for="workNote1">Off-hours &amp; notification boundary</label>
+          <textarea id="workNote1" placeholder="e.g., Silence work alerts after shift ends; check messages only during work hours..."></textarea>
+        </div>
+        <div class="field">
+          <label for="workNote2">End-of-shift transition routine</label>
+          <textarea id="workNote2" placeholder="e.g., Write tomorrow's top 1 task, drink water, step outside for 5 minutes..."></textarea>
+        </div>
+        <button id="saveWorkBtn" class="btn-primary btn-sm" type="button">Save Work Boundaries</button>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         MODULE 6: SHARE & PHONE (Scannable QR + Copy Link + Data Ownership)
+         ================================================================= -->
+    <section id="panel-share" class="panel hidden" role="tabpanel">
+      <div class="card">
+        <h2>Share &amp; Phone</h2>
+        <p class="sub">Standards-compliant QR code generated 100% offline in pure JavaScript (Byte mode, Reed-Solomon ECC, mask selection, and quiet-zone margin) plus a Copy Link fallback.</p>
+
+        <div class="field">
+          <label for="qrTextInput">Link for QR Code (defaults to current page URL)</label>
+          <input id="qrTextInput" type="text" placeholder="https://josuesapien.github.io/steady-ground/" />
+        </div>
+        <div class="row">
+          <button id="generateQrBtn" class="btn-primary" type="button">Generate QR</button>
+          <button id="copyQrLinkBtn" class="btn-soft" type="button">Copy Link</button>
+          <button id="printSheetBtn" type="button">Printable / Pocket Sheet</button>
+        </div>
+
+        <div class="qr-wrap">
+          <canvas id="qrCanvas" width="260" height="260" aria-label="Scannable QR Code"></canvas>
+          <div id="qrCaption" class="sub" style="margin:0; text-align:center; word-break:break-all;"></div>
+          <div style="font-size:0.84rem; color:var(--muted); text-align:center;">
+            <strong>Scanning tips:</strong> Raise screen brightness, avoid glare, and keep the link short for bigger, easier-to-scan squares.
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Data Ownership &amp; Forever Free</h3>
+        <p class="sub" style="margin-bottom:0;">
+          Steady Ground is free, offline-first, and has <strong>no accounts, no ads, no tracking, and no subscription fees</strong>. Everything you type stays on your device in local storage and can be exported anytime as a portable JSON backup.
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>3 Rules for Smooth Phone &amp; Offline Use</h3>
+        <ol style="margin:0 0 12px; padding-left:20px; display:flex; flex-direction:column; gap:8px;">
+          <li><strong>Open in a real browser:</strong> Use <strong>Safari</strong> (iPhone) or <strong>Chrome</strong> (Android)—not an in-app social/chat webview—so <strong>Add to Home Screen</strong> works properly.</li>
+          <li><strong>Export JSON backups periodically:</strong> Mobile browsers can occasionally clear storage after long breaks or OS updates. Save a JSON backup now and then.</li>
+          <li><strong>Keep it a single <code>index.html</code> file:</strong> No external CDNs, backend servers, or separate app-store builds are required.</li>
+        </ol>
+        <button id="jumpToBackupBtn" class="btn-soft" type="button">Go to Backup &amp; Export in Customize</button>
+      </div>
+
+      <div class="card">
+        <h3>Add to Home Screen (iOS &amp; Android)</h3>
+        <div class="grid-2">
+          <div>
+            <strong>iPhone (Safari)</strong>
+            <ol style="margin:6px 0 0; padding-left:18px; font-size:0.92rem;">
+              <li>Open the link in <strong>Safari</strong>.</li>
+              <li>Tap the <strong>Share / Page Menu</strong> button.</li>
+              <li>Tap <strong>Add to Home Screen</strong>.</li>
+              <li>Confirm <strong>Add</strong> to launch it like a home-screen app.</li>
+            </ol>
+          </div>
+          <div>
+            <strong>Android (Chrome)</strong>
+            <ol style="margin:6px 0 0; padding-left:18px; font-size:0.92rem;">
+              <li>Open the link in <strong>Chrome</strong>.</li>
+              <li>Tap the <strong>three-dot menu (⋮)</strong>.</li>
+              <li>Tap <strong>Add to Home screen</strong> / <strong>Install app</strong>.</li>
+              <li>Confirm to place it on your home screen.</li>
+            </ol>
+          </div>
+        </div>
+
+        <details>
+          <summary>Free GitHub Pages Hosting Steps</summary>
+          <ol style="margin:10px 0 4px; padding-left:18px; font-size:0.92rem; display:flex; flex-direction:column; gap:6px;">
+            <li>Save this file as <strong><code>index.html</code></strong> (all lowercase).</li>
+            <li>In your <strong>Public</strong> GitHub repository, tap <strong>Add file → Upload files</strong> and upload <code>index.html</code>.</li>
+            <li>Tap <strong>Commit changes</strong>.</li>
+            <li>Go to <strong>Settings → Pages</strong>, choose <strong>Deploy from a branch → main → / (root)</strong>, and tap <strong>Save</strong>.</li>
+            <li>Wait 1–2 minutes and open your GitHub Pages URL in Safari or Chrome.</li>
+          </ol>
+        </details>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         MODULE 7: CUSTOMIZE (Gentle Backup, JSON Backup/Restore, Self-Test)
+         ================================================================= -->
+    <section id="panel-customize" class="panel hidden" role="tabpanel">
+      <!-- Gentle Backup Reminder Banner -->
+      <div id="backupReminderBanner" class="banner banner-sage">
+        <div>
+          <strong>Gentle Backup Reminder:</strong> <span id="lastBackupText">No backup exported yet.</span>
+        </div>
+        <button id="quickExportBackupBtn" class="btn-primary btn-sm" type="button">Export JSON Backup</button>
+      </div>
+
+      <div class="card">
+        <h2>Customize &amp; Comfort</h2>
+        <p class="sub">Schema &amp; Build: <strong id="schemaVersionText">SCHEMA_VERSION = 2 · APP_VERSION = 2.0.0</strong></p>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="customSoberLabel">Sober Days Section Label</label>
+            <input id="customSoberLabel" type="text" placeholder="e.g., Sober Days or Clean Time" />
+          </div>
+          <div class="field">
+            <label for="textSizeSelect">Text Size</label>
+            <select id="textSizeSelect">
+              <option value="normal">Standard</option>
+              <option value="large">Larger Text</option>
+              <option value="compact">Compact</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:6px;">
+          <label class="row" style="font-weight:500; cursor:pointer;">
+            <input id="highContrastChk" type="checkbox" style="width:20px; height:20px;" />
+            High Contrast Mode
+          </label>
+          <button id="saveCustomBtn" class="btn-primary btn-sm" type="button">Save Preferences</button>
+        </div>
+      </div>
+
+      <div id="backupCard" class="card">
+        <h3>JSON Backup, Restore &amp; Local Reset</h3>
+        <p class="sub">Exports include <code>schemaVersion</code>, <code>appVersion</code>, and <code>exportedAt</code>. Restoring automatically migrates older v1 backups to v2.</p>
+        <div class="row" style="margin-bottom:10px;">
+          <button id="exportJsonBtn" class="btn-primary" type="button">Export JSON Backup</button>
+          <button id="importJsonFileBtn" class="btn-soft" type="button">Import JSON File</button>
+          <input id="importFileInput" type="file" accept=".json,application/json" class="hidden" />
+          <button id="openResetConfirmBtn" class="btn-danger btn-sm" type="button">Reset / Clear All Local Data</button>
+        </div>
+
+        <!-- Inline Reset Confirmation (No alert/confirm dialogs) -->
+        <div id="resetConfirmBox" class="banner banner-warn hidden" style="flex-direction:column; align-items:stretch; margin-bottom:10px;">
+          <strong>Reset all local data?</strong>
+          <p class="sub" style="margin:4px 0;">This clears your saved steps, sober days, milestones, boundaries, and contacts on this device. Export a JSON backup first if you want a copy.</p>
+          <div class="row">
+            <button id="confirmFullResetBtn" class="btn-danger btn-sm" type="button">Yes, Reset Local Data</button>
+            <button id="cancelFullResetBtn" class="btn-sm" type="button">Cancel</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="backupTextArea">Or paste JSON backup text to restore</label>
+          <textarea id="backupTextArea" placeholder='{"schemaVersion":2,...}'></textarea>
+        </div>
+        <button id="restoreTextBtn" class="btn-soft btn-sm" type="button">Restore from Pasted JSON</button>
+      </div>
+
+      <div class="card">
+        <h3>Simple Local PIN Lock</h3>
+        <p class="sub">Optional privacy lock stored only in this browser. (Keep your PIN handy—there is no remote reset.)</p>
+        <div class="row">
+          <input id="pinSetInput" type="password" inputmode="numeric" placeholder="New PIN (4+ chars)" style="max-width:200px;" />
+          <button id="setPinBtn" class="btn-primary btn-sm" type="button">Enable / Update PIN</button>
+          <button id="disablePinBtn" class="btn-warn btn-sm" type="button">Disable PIN</button>
+          <button id="lockNowBtn" class="btn-sm" type="button">Lock Now</button>
+        </div>
+        <p id="pinStatusText" class="sub" style="margin-top:8px;"></p>
+      </div>
+
+      <div class="card">
+        <h3>Data Ownership &amp; Forever Free</h3>
+        <p class="sub" style="margin-bottom:0;">
+          Zero ads, zero accounts, zero tracking, zero subscriptions. Your data uses <code>SCHEMA_VERSION = 2</code> with a migration layer so older backups upgrade safely without losing your history.
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>App Self-Test (Diagnostics)</h3>
+        <p class="sub">Verifies storage layers, window helpers, normalizeState, migrateState (v1 → v2), standards-compliant QR matrix generation, and loop-safe repairApp.</p>
+        <button id="runSelfTestBtn" class="btn-primary" type="button">Run Self-Test</button>
+        <pre id="selfTestOutput" class="diag-out">Tap "Run Self-Test" to run diagnostic checks.</pre>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function (global) {
+      "use strict";
+
+      /* =====================================================================
+         1. CONSTANTS & MULTI-LAYER STORAGE
+         ===================================================================== */
+      var STORAGE_KEY = "steady_ground_state_v2";
+      var SCHEMA_VERSION = 2;
+      var APP_VERSION = "2.0.0";
+
+      var MEMORY_STORE = {};
+      var SNAPSHOT_STORE = null;
+      var UNDO_STACK = [];
+      var isRepairing = false;
+      var activeTab = "steps";
+      var focusMode = false;
+      var breathTimer = null;
+      var breathRemaining = 60;
+      var soberInterval = null;
+      var lastErrorMsg = "";
+
+      var STARTER_PRESETS = {
+        morning: {
+          label: "Morning Reset",
+          steps: [
+            "Drink a full glass of water",
+            "Take three slow breaths",
+            "Eat something simple",
+            "Pick one calm intention for today"
+          ]
+        },
+        heavy: {
+          label: "Heavy Day",
+          steps: [
+            "Pause and drop your shoulders",
+            "Do the 60-second breathing reset",
+            "Text one person you trust",
+            "Focus only on the next 30 minutes"
+          ]
+        },
+        afterwork: {
+          label: "After Work",
+          steps: [
+            "Silence work notifications",
+            "Wash face or change into comfortable clothes",
+            "Have water or a warm drink",
+            "Take 5 quiet minutes before chores"
+          ]
+        },
+        errands: {
+          label: "Simple Errands",
+          steps: [
+            "Check keys, wallet, and phone",
+            "Pick just one or two stops",
+            "Pause in the car or doorway for one breath",
+            "Head straight home when done"
+          ]
+        }
+      };
+
+      /* =====================================================================
+         2. TOP-LEVEL HELPERS (Registered on window)
+         ===================================================================== */
+      function byId(id) {
+        return typeof id === "string" ? document.getElementById(id) : id;
+      }
+
+      function setText(elOrId, text) {
+        var el = byId(elOrId);
+        if (el) el.textContent = text == null ? "" : String(text);
+        return el;
+      }
+
+      function setVal(elOrId, val) {
+        var el = byId(elOrId);
+        if (el) el.value = val == null ? "" : String(val);
+        return el;
+      }
+
+      function getVal(elOrId) {
+        var el = byId(elOrId);
+        return el && typeof el.value === "string" ? el.value : "";
+      }
+
+      function setHidden(elOrId, hidden) {
+        var el = byId(elOrId);
+        if (el) el.classList.toggle("hidden", Boolean(hidden));
+        return el;
+      }
+
+      function bind(elOrId, eventName, handler, options) {
+        var el = byId(elOrId);
+        if (!el || typeof handler !== "function") return null;
+        var safeHandler = function (ev) {
+          try {
+            return handler.call(el, ev);
+          } catch (err) {
+            showErrorBanner("Action hiccup: " + (err && err.message ? err.message : String(err)));
+            return undefined;
+          }
+        };
+        el.addEventListener(eventName, safeHandler, options || false);
+        return el;
+      }
+
+      function bindClick(elOrId, handler) {
+        return bind(elOrId, "click", handler);
+      }
+
+      function bindSubmit(elOrId, handler) {
+        return bind(elOrId, "submit", function (ev) {
+          if (ev && ev.preventDefault) ev.preventDefault();
+          return handler.call(this, ev);
+        });
+      }
+
+      function safeSection(name, fn) {
+        try {
+          return fn();
+        } catch (err) {
+          showErrorBanner("Section [" + name + "] recovered: " + (err && err.message ? err.message : String(err)));
+          return null;
+        }
+      }
+
+      function readStorage(key) {
+        var k = String(key || STORAGE_KEY);
+        try {
+          if (global.localStorage) {
+            var raw = global.localStorage.getItem(k);
+            if (raw !== null) {
+              MEMORY_STORE[k] = raw;
+              return raw;
+            }
+          }
+        } catch (_e) { /* Restricted storage fallback */ }
+        if (Object.prototype.hasOwnProperty.call(MEMORY_STORE, k)) {
+          return MEMORY_STORE[k];
+        }
+        if (k === STORAGE_KEY && SNAPSHOT_STORE !== null) {
+          return SNAPSHOT_STORE;
+        }
+        return null;
+      }
+
+      function writeStorage(key, value) {
+        var k = String(key || STORAGE_KEY);
+        var str = typeof value === "string" ? value : JSON.stringify(value);
+        MEMORY_STORE[k] = str;
+        if (k === STORAGE_KEY) SNAPSHOT_STORE = str;
+        try {
+          if (global.localStorage) {
+            global.localStorage.setItem(k, str);
+            return "localStorage";
+          }
+        } catch (_e) { /* Fallback to memory/snapshot */ }
+        return "memory";
+      }
+
+      function deleteStorage(key) {
+        var k = String(key || STORAGE_KEY);
+        delete MEMORY_STORE[k];
+        if (k === STORAGE_KEY) SNAPSHOT_STORE = null;
+        try {
+          if (global.localStorage) global.localStorage.removeItem(k);
+        } catch (_e) { /* Ignore */ }
+      }
+
+      function cloneSafeState(obj) {
+        try {
+          return JSON.parse(JSON.stringify(obj));
+        } catch (_e) {
+          return createDefaultState();
+        }
+      }
+
+      function say(msg) {
+        var el = byId("statusLine");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("is-active");
+      }
+
+      function showErrorBanner(msg) {
+        if (msg === lastErrorMsg) return;
+        lastErrorMsg = msg;
+        setText("errorBannerText", msg);
+        setHidden("errorBanner", false);
+      }
+
+      function pushUndo(snapshot) {
+        try {
+          UNDO_STACK.push(cloneSafeState(snapshot || state));
+          if (UNDO_STACK.length > 20) UNDO_STACK.shift();
+          var btn = byId("undoBtn");
+          if (btn) btn.disabled = UNDO_STACK.length === 0;
+        } catch (_e) { /* Ignore */ }
+      }
+
+      /* =====================================================================
+         3. DEFAULT STATE, SCHEMA MIGRATION (v2) & NORMALIZATION
+         ===================================================================== */
+      function todayDateStr() {
+        var d = new Date();
+        return d.getFullYear() + "-" +
+          String(d.getMonth() + 1).padStart(2, "0") + "-" +
+          String(d.getDate()).padStart(2, "0");
+      }
+
+      function nowShortStamp() {
+        try {
+          return new Date().toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+        } catch (_e) {
+          return todayDateStr();
+        }
+      }
+
+      function createDefaultState() {
+        return {
+          schemaVersion: SCHEMA_VERSION,
+          appVersion: APP_VERSION,
+          lastBackupAt: null,
+          activePreset: "morning",
+          steps: STARTER_PRESETS.morning.steps.map(function (txt, idx) {
+            return { id: "s_" + idx, text: txt, done: false };
+          }),
+          sober: {
+            startDate: todayDateStr(),
+            checkInDates: [],
+            longestDays: 0,
+            pastStretches: []
+          },
+          milestones: [
+            { id: "m_1", text: "Showed up for myself today", kind: "small", done: true, createdAt: todayDateStr() },
+            { id: "m_2", text: "Used a calm reset instead of reacting", kind: "small", done: false, createdAt: todayDateStr() },
+            { id: "m_3", text: "First full week staying steady", kind: "big", done: false, createdAt: todayDateStr() }
+          ],
+          boundaries: { rel1: "", rel2: "", work1: "", work2: "" },
+          contacts: [],
+          custom: {
+            soberLabel: "Sober Days",
+            textSize: "normal",
+            highContrast: false,
+            pinEnabled: false,
+            pinHash: ""
+          },
+          qrText: ""
+        };
+      }
+
+      function migrateState(raw) {
+        if (!raw || typeof raw !== "object") {
+          return createDefaultState();
+        }
+        var data = cloneSafeState(raw);
+        var ver = Number(data.schemaVersion || 1);
+
+        if (ver < 2) {
+          data.schemaVersion = 2;
+          data.appVersion = APP_VERSION;
+          if (typeof data.lastBackupAt === "undefined") data.lastBackupAt = null;
+          if (!data.sober || typeof data.sober !== "object") {
+            data.sober = { startDate: todayDateStr(), checkInDates: [], longestDays: 0, pastStretches: [] };
+          }
+          if (!Array.isArray(data.sober.pastStretches)) data.sober.pastStretches = [];
+          if (!Array.isArray(data.sober.checkInDates)) data.sober.checkInDates = [];
+          if (!data.custom || typeof data.custom !== "object") {
+            data.custom = createDefaultState().custom;
+          }
+        }
+        return normalizeState(data);
+      }
+
+      function normalizeState(data) {
+        var def = createDefaultState();
+        var s = data && typeof data === "object" ? data : {};
+        return {
+          schemaVersion: SCHEMA_VERSION,
+          appVersion: APP_VERSION,
+          lastBackupAt: typeof s.lastBackupAt === "string" ? s.lastBackupAt : null,
+          activePreset: STARTER_PRESETS[s.activePreset] ? s.activePreset : "morning",
+          steps: Array.isArray(s.steps) && s.steps.length
+            ? s.steps.map(function (st, i) {
+                return {
+                  id: String(st && st.id ? st.id : "s_" + i),
+                  text: String(st && st.text ? st.text : "Small step"),
+                  done: Boolean(st && st.done)
+                };
+              })
+            : def.steps,
+          sober: {
+            startDate: s.sober && /^\d{4}-\d{2}-\d{2}$/.test(String(s.sober.startDate || ""))
+              ? String(s.sober.startDate)
+              : todayDateStr(),
+            checkInDates: s.sober && Array.isArray(s.sober.checkInDates)
+              ? s.sober.checkInDates.filter(Boolean).map(String)
+              : [],
+            longestDays: s.sober && Number.isFinite(Number(s.sober.longestDays))
+              ? Math.max(0, Math.floor(Number(s.sober.longestDays)))
+              : 0,
+            pastStretches: s.sober && Array.isArray(s.sober.pastStretches)
+              ? s.sober.pastStretches.map(function (p) {
+                  return {
+                    days: Math.max(0, Math.floor(Number(p && p.days) || 0)),
+                    endedAt: String(p && p.endedAt ? p.endedAt : todayDateStr()),
+                    note: String(p && p.note ? p.note : "")
+                  };
+                })
+              : []
+          },
+          milestones: Array.isArray(s.milestones)
+            ? s.milestones.map(function (m, i) {
+                return {
+                  id: String(m && m.id ? m.id : "m_" + i),
+                  text: String(m && m.text ? m.text : "Milestone"),
+                  kind: m && m.kind === "big" ? "big" : "small",
+                  done: Boolean(m && m.done),
+                  createdAt: String(m && m.createdAt ? m.createdAt : todayDateStr())
+                };
+              })
+            : def.milestones,
+          boundaries: {
+            rel1: String(s.boundaries && s.boundaries.rel1 || ""),
+            rel2: String(s.boundaries && s.boundaries.rel2 || ""),
+            work1: String(s.boundaries && s.boundaries.work1 || ""),
+            work2: String(s.boundaries && s.boundaries.work2 || "")
+          },
+          contacts: Array.isArray(s.contacts)
+            ? s.contacts.map(function (c, i) {
+                return {
+                  id: String(c && c.id ? c.id : "c_" + i),
+                  name: String(c && c.name ? c.name : "Contact"),
+                  role: String(c && c.role ? c.role : ""),
+                  phone: String(c && c.phone ? c.phone : ""),
+                  note: String(c && c.note ? c.note : "")
+                };
+              })
+            : [],
+          custom: {
+            soberLabel: String(s.custom && s.custom.soberLabel || "Sober Days"),
+            textSize: ["compact", "normal", "large"].indexOf(s.custom && s.custom.textSize) >= 0
+              ? s.custom.textSize
+              : "normal",
+            highContrast: Boolean(s.custom && s.custom.highContrast),
+            pinEnabled: Boolean(s.custom && s.custom.pinEnabled),
+            pinHash: String(s.custom && s.custom.pinHash || "")
+          },
+          qrText: String(s.qrText || "")
+        };
+      }
+
+      var state = createDefaultState();
+
+      function saveState() {
+        writeStorage(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      /* =====================================================================
+         4. STANDARDS-COMPLIANT QR CODE GENERATOR (Pure JS, ECC Level L)
+         Byte mode (UTF-8), Versions 1–6, Reed-Solomon ECC, finder/timing/
+         alignment patterns, mask selection, format info, quiet zone.
+         ===================================================================== */
+      var QR_GEN = (function () {
+        var EXP = new Array(256);
+        var LOG = new Array(256);
+        for (var i = 0, x = 1; i < 256; i++) {
+          EXP[i] = x;
+          LOG[x] = i;
+          x <<= 1;
+          if (x & 0x100) x ^= 0x11d;
+        }
+        function gfMul(a, b) {
+          return a === 0 || b === 0 ? 0 : EXP[(LOG[a] + LOG[b]) % 255];
+        }
+        function polyMul(p, q) {
+          var res = new Array(p.length + q.length - 1).fill(0);
+          for (var i = 0; i < p.length; i++) {
+            for (var j = 0; j < q.length; j++) {
+              res[i + j] ^= gfMul(p[i], q[j]);
+            }
+          }
+          return res;
+        }
+        function rsGenPoly(ecLen) {
+          var poly = [1];
+          for (var i = 0; i < ecLen; i++) poly = polyMul(poly, [1, EXP[i]]);
+          return poly;
+        }
+        function rsEncode(data, ecLen) {
+          var gen = rsGenPoly(ecLen);
+          var rem = data.slice().concat(new Array(ecLen).fill(0));
+          for (var i = 0; i < data.length; i++) {
+            var coef = rem[i];
+            if (coef !== 0) {
+              for (var j = 0; j < gen.length; j++) {
+                rem[i + j] ^= gfMul(gen[j], coef);
+              }
+            }
+          }
+          return rem.slice(data.length);
+        }
+
+        var SPECS = {
+          1: { size: 21, dataBytes: 19, ecBytes: 7, align: [] },
+          2: { size: 25, dataBytes: 34, ecBytes: 10, align: [6, 18] },
+          3: { size: 29, dataBytes: 55, ecBytes: 15, align: [6, 22] },
+          4: { size: 33, dataBytes: 80, ecBytes: 20, align: [6, 26] },
+          5: { size: 37, dataBytes: 108, ecBytes: 26, align: [6, 30] },
+          6: { size: 41, dataBytes: 136, ecBytes: 18, blocks: 2, align: [6, 34] }
+        };
+
+        function utf8Bytes(str) {
+          if (typeof TextEncoder !== "undefined") {
+            return Array.prototype.slice.call(new TextEncoder().encode(str));
+          }
+          var out = [];
+          for (var i = 0; i < str.length; i++) {
+            var c = str.charCodeAt(i);
+            if (c < 128) out.push(c);
+            else if (c < 2048) { out.push(192 | (c >> 6), 128 | (c & 63)); }
+            else { out.push(224 | (c >> 12), 128 | ((c >> 6) & 63), 128 | (c & 63)); }
+          }
+          return out;
+        }
+
+        function bchFormat(mask) {
+          var data = (1 << 3) | mask;
+          var d = data << 10;
+          var g = 0x537;
+          for (var i = 14; i >= 10; i--) {
+            if ((d >> i) & 1) d ^= g << (i - 10);
+          }
+          return ((data << 10) | d) ^ 0x5412;
+        }
+
+        function buildMatrix(text) {
+          var bytes = utf8Bytes(String(text || "https://steady-ground.local/"));
+          var ver = 1;
+          while (ver <= 6 && bytes.length + 2 > SPECS[ver].dataBytes) ver++;
+          if (ver > 6) {
+            bytes = bytes.slice(0, SPECS[6].dataBytes - 2);
+            ver = 6;
+          }
+          var spec = SPECS[ver];
+          var bits = [];
+          function pushBits(val, len) {
+            for (var i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
+          }
+
+          pushBits(4, 4);
+          pushBits(bytes.length, 8);
+          for (var i = 0; i < bytes.length; i++) pushBits(bytes[i], 8);
+          var maxBits = spec.dataBytes * 8;
+          for (var t = 0; t < 4 && bits.length < maxBits; t++) bits.push(0);
+          while (bits.length % 8 !== 0) bits.push(0);
+
+          var codewords = [];
+          for (var b = 0; b < bits.length; b += 8) {
+            var byte = 0;
+            for (var k = 0; k < 8; k++) byte = (byte << 1) | bits[b + k];
+            codewords.push(byte);
+          }
+          var padBytes = [0xec, 0x11];
+          var pIdx = 0;
+          while (codewords.length < spec.dataBytes) {
+            codewords.push(padBytes[pIdx++ % 2]);
+          }
+
+          var finalData;
+          if (spec.blocks === 2) {
+            var half = spec.dataBytes / 2;
+            var b1 = codewords.slice(0, half);
+            var b2 = codewords.slice(half);
+            var e1 = rsEncode(b1, spec.ecBytes);
+            var e2 = rsEncode(b2, spec.ecBytes);
+            finalData = [];
+            for (var d = 0; d < half; d++) finalData.push(b1[d], b2[d]);
+            for (var e = 0; e < spec.ecBytes; e++) finalData.push(e1[e], e2[e]);
+          } else {
+            finalData = codewords.concat(rsEncode(codewords, spec.ecBytes));
+          }
+
+          var size = spec.size;
+          var mod = [];
+          var isFunc = [];
+          for (var r = 0; r < size; r++) {
+            mod.push(new Array(size).fill(0));
+            isFunc.push(new Array(size).fill(false));
+          }
+
+          function setFunc(r, c, v) {
+            if (r >= 0 && r < size && c >= 0 && c < size) {
+              mod[r][c] = v ? 1 : 0;
+              isFunc[r][c] = true;
+            }
+          }
+
+          function drawFinder(ox, oy) {
+            for (var r = -1; r <= 7; r++) {
+              for (var c = -1; c <= 7; c++) {
+                var rr = ox + r, cc = oy + c;
+                if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+                var inOuter = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+                var dark = inOuter && (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4));
+                setFunc(rr, cc, dark);
+              }
+            }
+          }
+          drawFinder(0, 0);
+          drawFinder(0, size - 7);
+          drawFinder(size - 7, 0);
+
+          for (var t2 = 8; t2 < size - 8; t2++) {
+            setFunc(6, t2, t2 % 2 === 0);
+            setFunc(t2, 6, t2 % 2 === 0);
+          }
+
+          if (spec.align.length) {
+            for (var ai = 0; ai < spec.align.length; ai++) {
+              for (var aj = 0; aj < spec.align.length; aj++) {
+                var ar = spec.align[ai], ac = spec.align[aj];
+                if (isFunc[ar][ac]) continue;
+                for (var dr = -2; dr <= 2; dr++) {
+                  for (var dc = -2; dc <= 2; dc++) {
+                    setFunc(ar + dr, ac + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1);
+                  }
+                }
+              }
+            }
+          }
+
+          setFunc(4 * ver + 9, 8, 1);
+
+          for (var f = 0; f < 9; f++) {
+            if (!isFunc[8][f]) setFunc(8, f, 0);
+            if (!isFunc[f][8]) setFunc(f, 8, 0);
+          }
+          for (var f2 = 0; f2 < 8; f2++) {
+            if (!isFunc[8][size - 1 - f2]) setFunc(8, size - 1 - f2, 0);
+            if (!isFunc[size - 1 - f2][8]) setFunc(size - 1 - f2, 8, 0);
+          }
+
+          var bitList = [];
+          for (var fd = 0; fd < finalData.length; fd++) {
+            for (var fb = 7; fb >= 0; fb--) bitList.push((finalData[fd] >> fb) & 1);
+          }
+          var bi = 0;
+          for (var right = size - 1; right >= 1; right -= 2) {
+            if (right === 6) right = 5;
+            for (var vert = 0; vert < size; vert++) {
+              for (var j = 0; j < 2; j++) {
+                var col = right - j;
+                var upward = ((right + 1) & 2) === 0;
+                var row = upward ? size - 1 - vert : vert;
+                if (!isFunc[row][col]) {
+                  mod[row][col] = bi < bitList.length ? bitList[bi++] : 0;
+                }
+              }
+            }
+          }
+
+          function applyMask(base, mask) {
+            var m = base.map(function (r) { return r.slice(); });
+            for (var r = 0; r < size; r++) {
+              for (var c = 0; c < size; c++) {
+                if (isFunc[r][c]) continue;
+                var inv = false;
+                if (mask === 0) inv = (r + c) % 2 === 0;
+                else if (mask === 1) inv = r % 2 === 0;
+                else if (mask === 2) inv = c % 3 === 0;
+                else if (mask === 3) inv = (r + c) % 3 === 0;
+                if (inv) m[r][c] ^= 1;
+              }
+            }
+            var fmt = bchFormat(mask);
+            for (var i = 0; i < 6; i++) m[8][i] = (fmt >> (14 - i)) & 1;
+            m[8][7] = (fmt >> 8) & 1;
+            m[8][8] = (fmt >> 7) & 1;
+            m[7][8] = (fmt >> 6) & 1;
+            for (var i2 = 9; i2 < 15; i2++) m[14 - i2][8] = (fmt >> (14 - i2)) & 1;
+            for (var i3 = 0; i3 < 8; i3++) m[8][size - 1 - i3] = (fmt >> i3) & 1;
+            for (var i4 = 0; i4 < 7; i4++) m[size - 7 + i4][8] = (fmt >> (14 - i4)) & 1;
+            return m;
+          }
+
+          function score(m) {
+            var pen = 0;
+            for (var r = 0; r < size; r++) {
+              var run = 1;
+              for (var c = 1; c < size; c++) {
+                if (m[r][c] === m[r][c - 1]) { run++; if (run === 5) pen += 3; else if (run > 5) pen++; }
+                else run = 1;
+              }
+            }
+            for (var c2 = 0; c2 < size; c2++) {
+              var run2 = 1;
+              for (var r2 = 1; r2 < size; r2++) {
+                if (m[r2][c2] === m[r2 - 1][c2]) { run2++; if (run2 === 5) pen += 3; else if (run2 > 5) pen++; }
+                else run2 = 1;
+              }
+            }
+            return pen;
+          }
+
+          var bestMask = 0;
+          var bestMat = applyMask(mod, 0);
+          var bestScore = score(bestMat);
+          for (var mk = 1; mk < 4; mk++) {
+            var cand = applyMask(mod, mk);
+            var sc = score(cand);
+            if (sc < bestScore) { bestScore = sc; bestMask = mk; bestMat = cand; }
+          }
+          return { matrix: bestMat, size: size, version: ver, mask: bestMask };
+        }
+
+        function drawToCanvas(canvas, text) {
+          if (!canvas || !canvas.getContext) return false;
+          var res = buildMatrix(text);
+          var size = res.size;
+          var quiet = 4; /* Standard 4-module white quiet zone */
+          var total = size + quiet * 2;
+          var scale = Math.max(4, Math.floor(260 / total));
+          var px = total * scale;
+          canvas.width = px;
+          canvas.height = px;
+          var ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, px, px);
+          ctx.fillStyle = "#000000";
+          for (var r = 0; r < size; r++) {
+            for (var c = 0; c < size; c++) {
+              if (res.matrix[r][c]) {
+                ctx.fillRect((c + quiet) * scale, (r + quiet) * scale, scale, scale);
+              }
+            }
+          }
+          return true;
+        }
+
+        return { buildMatrix: buildMatrix, drawToCanvas: drawToCanvas };
+      })();
+
+      /* =====================================================================
+         5. RENDER FUNCTIONS
+         ===================================================================== */
+      function applyPreferences() {
+        document.documentElement.classList.remove("text-large", "text-compact", "high-contrast");
+        if (state.custom.textSize === "large") document.documentElement.classList.add("text-large");
+        if (state.custom.textSize === "compact") document.documentElement.classList.add("text-compact");
+        if (state.custom.highContrast) document.documentElement.classList.add("high-contrast");
+
+        setText("soberHeadingText", state.custom.soberLabel || "Sober Days");
+        var soberTab = document.querySelector('[data-tab="sober"]');
+        if (soberTab) soberTab.textContent = state.custom.soberLabel || "Sober Days";
+      }
+
+      function switchTab(tabName) {
+        activeTab = tabName || "steps";
+        var btns = document.querySelectorAll(".tab-btn");
+        for (var i = 0; i < btns.length; i++) {
+          btns[i].setAttribute("aria-selected", btns[i].getAttribute("data-tab") === activeTab ? "true" : "false");
+        }
+        ["steps", "sober", "milestones", "relationships", "work", "share", "customize"].forEach(function (n) {
+          setHidden("panel-" + n, n !== activeTab);
+        });
+        if (activeTab === "sober") renderSober();
+        if (activeTab === "share") renderShare();
+        if (activeTab === "customize") renderCustomize();
+      }
+
+      function renderSteps() {
+        safeSection("One Step", function () {
+          var listEl = byId("stepsList");
+          if (!listEl) return;
+          listEl.innerHTML = "";
+
+          var remaining = state.steps.filter(function (s) { return !s.done; });
+          setHidden("allDoneBanner", remaining.length > 0 || state.steps.length === 0);
+          setHidden("focusBox", !focusMode);
+          setHidden("stepsList", focusMode);
+
+          if (focusMode) {
+            if (remaining.length > 0) {
+              setText("focusStepText", remaining[0].text);
+              byId("focusCompleteBtn").disabled = false;
+            } else {
+              setText("focusStepText", "All Done! Take a calm breath.");
+              byId("focusCompleteBtn").disabled = true;
+            }
+          }
+
+          state.steps.forEach(function (step, idx) {
+            var row = document.createElement("div");
+            row.className = "list-item" + (step.done ? " is-done" : "");
+
+            var main = document.createElement("div");
+            main.className = "item-main";
+            var chk = document.createElement("input");
+            chk.type = "checkbox";
+            chk.checked = step.done;
+            chk.style.width = "22px";
+            chk.style.height = "22px";
+            chk.addEventListener("change", function () {
+              pushUndo();
+              step.done = chk.checked;
+              saveState();
+              renderSteps();
+              say(step.done ? "Step marked done." : "Step reopened.");
+            });
+
+            var txt = document.createElement("span");
+            txt.className = "item-text";
+            txt.textContent = step.text;
+            main.appendChild(chk);
+            main.appendChild(txt);
+
+            var actions = document.createElement("div");
+            actions.className = "row";
+            if (idx > 0) {
+              var upBtn = document.createElement("button");
+              upBtn.type = "button";
+              upBtn.className = "btn-sm";
+              upBtn.textContent = "Move Up";
+              upBtn.addEventListener("click", function () {
+                pushUndo();
+                var tmp = state.steps[idx - 1];
+                state.steps[idx - 1] = state.steps[idx];
+                state.steps[idx] = tmp;
+                saveState();
+                renderSteps();
+              });
+              actions.appendChild(upBtn);
+            }
+            var delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "btn-sm btn-danger";
+            delBtn.textContent = "Remove";
+            delBtn.addEventListener("click", function () {
+              pushUndo();
+              state.steps.splice(idx, 1);
+              saveState();
+              renderSteps();
+              say("Step removed.");
+            });
+            actions.appendChild(delBtn);
+
+            row.appendChild(main);
+            row.appendChild(actions);
+            listEl.appendChild(row);
+          });
+        });
+      }
+
+      function computeElapsed(dateStr) {
+        var parts = String(dateStr || todayDateStr()).split("-");
+        var start = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]), 0, 0, 0);
+        var now = new Date();
+        var diffSec = Math.max(0, Math.floor((now.getTime() - start.getTime()) / 1000));
+        var days = Math.floor(diffSec / 86400);
+        var hours = Math.floor((diffSec % 86400) / 3600);
+        var mins = Math.floor((diffSec % 3600) / 60);
+        var secs = diffSec % 60;
+        return { days: days, hours: hours, mins: mins, secs: secs, dayNumber: days + 1 };
+      }
+
+      function renderSober() {
+        safeSection("Sober Days", function () {
+          var elapsed = computeElapsed(state.sober.startDate);
+          if (elapsed.days > state.sober.longestDays) state.sober.longestDays = elapsed.days;
+
+          setText("soberDaysBig", "Day " + elapsed.dayNumber);
+          setText(
+            "soberElapsedSub",
+            elapsed.days + "d · " +
+            String(elapsed.hours).padStart(2, "0") + "h · " +
+            String(elapsed.mins).padStart(2, "0") + "m · " +
+            String(elapsed.secs).padStart(2, "0") + "s"
+          );
+          setText("soberStartDisplay", "Started: " + state.sober.startDate + " · Longest stretch: " + state.sober.longestDays + " days");
+
+          var checkedToday = state.sober.checkInDates.indexOf(todayDateStr()) >= 0;
+          setText("soberCheckInStatus", checkedToday
+            ? "Checked in today (" + todayDateStr() + "). Total check-ins: " + state.sober.checkInDates.length
+            : "Not checked in yet today. Total check-ins: " + state.sober.checkInDates.length
+          );
+
+          setText("soberSummaryStats", "Longest stretch: " + state.sober.longestDays + " days · Past stretches logged: " + state.sober.pastStretches.length);
+
+          var listEl = byId("pastStretchesList");
+          if (!listEl) return;
+          listEl.innerHTML = "";
+          if (!state.sober.pastStretches.length) {
+            var empty = document.createElement("p");
+            empty.className = "sub";
+            empty.style.margin = "0";
+            empty.textContent = "No past stretches yet.";
+            listEl.appendChild(empty);
+          } else {
+            state.sober.pastStretches.forEach(function (item) {
+              var div = document.createElement("div");
+              div.className = "list-item";
+              var main = document.createElement("div");
+              main.className = "item-text";
+              main.textContent = item.days + " days (ended " + item.endedAt + ")" + (item.note ? " — " + item.note : "");
+              div.appendChild(main);
+              listEl.appendChild(div);
+            });
+          }
+        });
+      }
+
+      function renderMilestones() {
+        safeSection("Milestones", function () {
+          var smallEl = byId("smallWinsList");
+          var bigEl = byId("bigWinsList");
+          if (!smallEl || !bigEl) return;
+          smallEl.innerHTML = "";
+          bigEl.innerHTML = "";
+
+          var sCount = 0;
+          var bCount = 0;
+          state.milestones.forEach(function (m, idx) {
+            if (m.kind === "big") bCount++;
+            else sCount++;
+
+            var row = document.createElement("div");
+            row.className = "list-item" + (m.done ? " is-done" : "");
+
+            var main = document.createElement("div");
+            main.className = "item-main";
+            var chk = document.createElement("input");
+            chk.type = "checkbox";
+            chk.checked = m.done;
+            chk.style.width = "20px";
+            chk.style.height = "20px";
+            chk.addEventListener("change", function () {
+              pushUndo();
+              m.done = chk.checked;
+              saveState();
+              renderMilestones();
+            });
+            var textWrap = document.createElement("div");
+            var txt = document.createElement("div");
+            txt.className = "item-text";
+            txt.textContent = m.text;
+            textWrap.appendChild(txt);
+            if (m.createdAt) {
+              var meta = document.createElement("div");
+              meta.className = "item-meta";
+              meta.textContent = m.createdAt;
+              textWrap.appendChild(meta);
+            }
+            main.appendChild(chk);
+            main.appendChild(textWrap);
+
+            var actions = document.createElement("div");
+            actions.className = "row";
+            var swapBtn = document.createElement("button");
+            swapBtn.type = "button";
+            swapBtn.className = "btn-sm";
+            swapBtn.textContent = m.kind === "big" ? "Make Small" : "Make Big";
+            swapBtn.addEventListener("click", function () {
+              pushUndo();
+              m.kind = m.kind === "big" ? "small" : "big";
+              saveState();
+              renderMilestones();
+            });
+            var delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "btn-sm btn-danger";
+            delBtn.textContent = "Remove";
+            delBtn.addEventListener("click", function () {
+              pushUndo();
+              state.milestones.splice(idx, 1);
+              saveState();
+              renderMilestones();
+            });
+            actions.appendChild(swapBtn);
+            actions.appendChild(delBtn);
+
+            row.appendChild(main);
+            row.appendChild(actions);
+            if (m.kind === "big") bigEl.appendChild(row);
+            else smallEl.appendChild(row);
+          });
+
+          setText("smallWinCount", sCount);
+          setText("bigWinCount", bCount);
+        });
+      }
+
+      function renderBoundaries() {
+        setVal("relNote1", state.boundaries.rel1);
+        setVal("relNote2", state.boundaries.rel2);
+        setVal("workNote1", state.boundaries.work1);
+        setVal("workNote2", state.boundaries.work2);
+      }
+
+      function renderContacts() {
+        safeSection("People I Trust", function () {
+          var listEl = byId("contactsList");
+          if (!listEl) return;
+          listEl.innerHTML = "";
+          if (!state.contacts.length) {
+            var empty = document.createElement("p");
+            empty.className = "sub";
+            empty.style.margin = "0";
+            empty.textContent = "No trusted contacts saved yet. Add one above when ready.";
+            listEl.appendChild(empty);
+            return;
+          }
+
+          state.contacts.forEach(function (c, idx) {
+            var row = document.createElement("div");
+            row.className = "list-item";
+
+            var info = document.createElement("div");
+            info.style.flex = "1 1 200px";
+            var title = document.createElement("div");
+            title.className = "item-text";
+            title.textContent = c.name + (c.role ? " · " + c.role : "");
+            info.appendChild(title);
+            if (c.phone || c.note) {
+              var sub = document.createElement("div");
+              sub.className = "item-meta";
+              sub.textContent = [c.phone, c.note].filter(Boolean).join(" — ");
+              info.appendChild(sub);
+            }
+
+            var actions = document.createElement("div");
+            actions.className = "row";
+            if (c.phone) {
+              var tel = c.phone.replace(/[^\d+]/g, "");
+              var callA = document.createElement("a");
+              callA.className = "btn-link btn-soft btn-sm";
+              callA.href = "tel:" + tel;
+              callA.textContent = "Call";
+              var smsA = document.createElement("a");
+              smsA.className = "btn-link btn-soft btn-sm";
+              smsA.href = "sms:" + tel;
+              smsA.textContent = "Text";
+              actions.appendChild(callA);
+              actions.appendChild(smsA);
+            }
+
+            var editBtn = document.createElement("button");
+            editBtn.type = "button";
+            editBtn.className = "btn-sm";
+            editBtn.textContent = "Edit";
+            editBtn.addEventListener("click", function () {
+              setVal("contactEditId", c.id);
+              setVal("contactNameInput", c.name);
+              setVal("contactRoleInput", c.role);
+              setVal("contactPhoneInput", c.phone);
+              setVal("contactNoteInput", c.note);
+              setText("saveContactBtn", "Update Contact");
+              setHidden("cancelContactEditBtn", false);
+            });
+            var delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "btn-sm btn-danger";
+            delBtn.textContent = "Remove";
+            delBtn.addEventListener("click", function () {
+              pushUndo();
+              state.contacts.splice(idx, 1);
+              saveState();
+              renderContacts();
+            });
+            actions.appendChild(editBtn);
+            actions.appendChild(delBtn);
+
+            row.appendChild(info);
+            row.appendChild(actions);
+            listEl.appendChild(row);
+          });
+        });
+      }
+
+      function renderShare() {
+        safeSection("Share & Phone", function () {
+          var target = state.qrText || global.location.href || "https://josuesapien.github.io/steady-ground/";
+          if (!getVal("qrTextInput")) setVal("qrTextInput", target);
+          QR_GEN.drawToCanvas(byId("qrCanvas"), target);
+          setText("qrCaption", target);
+        });
+      }
+
+      function renderCustomize() {
+        safeSection("Customize", function () {
+          setText("schemaVersionText", "SCHEMA_VERSION = " + SCHEMA_VERSION + " · APP_VERSION = " + APP_VERSION);
+          setVal("customSoberLabel", state.custom.soberLabel || "Sober Days");
+          setVal("textSizeSelect", state.custom.textSize || "normal");
+          var hc = byId("highContrastChk");
+          if (hc) hc.checked = Boolean(state.custom.highContrast);
+
+          setText("lastBackupText", state.lastBackupAt
+            ? "Last backup exported: " + state.lastBackupAt
+            : "No backup exported yet. Saving a JSON copy off-device is a great habit."
+          );
+          setText("pinStatusText", state.custom.pinEnabled
+            ? "PIN Lock is currently ON."
+            : "PIN Lock is currently OFF."
+          );
+        });
+      }
+
+      function renderAll() {
+        applyPreferences();
+        renderSteps();
+        renderSober();
+        renderMilestones();
+        renderBoundaries();
+        renderContacts();
+        renderShare();
+        renderCustomize();
+      }
+
+      /* =====================================================================
+         6. REPAIR ENGINE & SELF-TEST DIAGNOSTICS
+         ===================================================================== */
+      function repairApp() {
+        if (isRepairing) return false;
+        isRepairing = true;
+        try {
+          state = migrateState(state);
+          saveState();
+          renderAll();
+          lastErrorMsg = "";
+          setHidden("errorBanner", true);
+          say("Safe repair complete. Your saved data is intact.");
+          return true;
+        } finally {
+          isRepairing = false;
+        }
+      }
+
+      function runSelfTest() {
+        var lines = [];
+        var passed = 0;
+        var total = 0;
+        function test(label, cond) {
+          total++;
+          if (cond) passed++;
+          lines.push((cond ? "PASS" : "FAIL") + " — " + label);
+        }
+
+        var k = "__sg_selftest__";
+        writeStorage(k, "ok");
+        test("Storage read/write/delete", readStorage(k) === "ok");
+        deleteStorage(k);
+
+        test("Top-level helpers on window", typeof global.byId === "function" && typeof global.safeSection === "function" && typeof global.repairApp === "function");
+
+        var norm = normalizeState({ steps: [{ text: "Keep going" }] });
+        test("normalizeState schema v" + SCHEMA_VERSION + " & structure", norm.schemaVersion === SCHEMA_VERSION && Array.isArray(norm.steps) && norm.steps.length === 1);
+
+        var migrated = migrateState({ schemaVersion: 1, steps: [{ text: "Legacy v1 step", done: false }] });
+        test("migrateState (v1 -> v2)", migrated.schemaVersion === 2 && migrated.lastBackupAt === null && migrated.steps.length === 1);
+
+        var qrRes = QR_GEN.buildMatrix("https://josuesapien.github.io/steady-ground/");
+        var qrCanvasOk = QR_GEN.drawToCanvas(byId("qrCanvas"), state.qrText || global.location.href || "https://josuesapien.github.io/steady-ground/");
+        test("QR matrix & quiet-zone canvas (v" + qrRes.version + ", " + qrRes.size + "x" + qrRes.size + ")", qrRes.matrix.length === qrRes.size && qrCanvasOk);
+
+        test("Loop-safe repairApp guard", repairApp() === true && isRepairing === false);
+
+        lines.push("");
+        lines.push("Result: " + passed + "/" + total + " passed (App " + APP_VERSION + ")");
+        setText("selfTestOutput", lines.join("\n"));
+        say("Self-test complete: " + passed + "/" + total + " passed.");
+      }
+
+      /* =====================================================================
+         7. ACTIONS & EVENT BINDING
+         ===================================================================== */
+      function simpleHash(str) {
+        var h = 0;
+        for (var i = 0; i < str.length; i++) h = Math.imul(31, h) + str.charCodeAt(i) | 0;
+        return String(h);
+      }
+
+      function exportBackupJson() {
+        state.lastBackupAt = new Date().toLocaleString();
+        saveState();
+        renderCustomize();
+
+        var payload = cloneSafeState(state);
+        payload.schemaVersion = SCHEMA_VERSION;
+        payload.appVersion = APP_VERSION;
+        payload.exportedAt = new Date().toISOString();
+        var json = JSON.stringify(payload, null, 2);
+        setVal("backupTextArea", json);
+
+        try {
+          var blob = new Blob([json], { type: "application/json" });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url;
+          a.download = "steady-ground-backup-" + todayDateStr() + ".json";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        } catch (_e) { /* JSON remains in textarea for manual copy */ }
+        say("Backup exported with schemaVersion, appVersion, and exportedAt.");
+      }
+
+      function copyShareLink() {
+        var link = getVal("qrTextInput").trim() || state.qrText || global.location.href;
+        try {
+          var tmp = document.createElement("textarea");
+          tmp.value = link;
+          tmp.style.position = "fixed";
+          tmp.style.opacity = "0";
+          document.body.appendChild(tmp);
+          tmp.select();
+          document.execCommand("copy");
+          document.body.removeChild(tmp);
+          say("Link copied to clipboard.");
+        } catch (_e) {
+          say("Copy failed — select and copy the link manually.");
+        }
+      }
+
+      function startBreathing() {
+        stopBreathing();
+        breathRemaining = 60;
+        var circle = byId("breathCircle");
+        setText("breathSeconds", "60s");
+        setText("breathCue", "Breathe in slowly...");
+        setText("breathCircle", "In");
+        if (circle) circle.classList.add("expand");
+
+        breathTimer = setInterval(function () {
+          breathRemaining--;
+          if (breathRemaining <= 0) {
+            stopBreathing();
+            setText("breathCue", "Nice work. Take a quiet moment before your next step.");
+            setText("breathCircle", "Done");
+            return;
+          }
+          setText("breathSeconds", breathRemaining + "s");
+          var phase = (60 - breathRemaining) % 12;
+          if (phase < 4) {
+            setText("breathCircle", "In");
+            setText("breathCue", "Breathe in slowly...");
+            if (circle) circle.classList.add("expand");
+          } else if (phase < 8) {
+            setText("breathCircle", "Hold");
+            setText("breathCue", "Hold gently...");
+          } else {
+            setText("breathCircle", "Out");
+            setText("breathCue", "Breathe out slowly...");
+            if (circle) circle.classList.remove("expand");
+          }
+        }, 1000);
+      }
+
+      function stopBreathing() {
+        if (breathTimer) { clearInterval(breathTimer); breathTimer = null; }
+        var circle = byId("breathCircle");
+        if (circle) circle.classList.remove("expand");
+        setText("breathCircle", "Ready");
+        setText("breathSeconds", "60s");
+      }
+
+      function doCheckInToday() {
+        var today = todayDateStr();
+        if (state.sober.checkInDates.indexOf(today) >= 0) {
+          say("Already checked in today. Keep it steady.");
+          return;
+        }
+        pushUndo();
+        state.sober.checkInDates.push(today);
+        saveState();
+        renderSober();
+        say("Checked in for today (" + today + ").");
+      }
+
+      function detectInAppBrowser() {
+        var ua = navigator.userAgent || "";
+        if (/Instagram|FBAN|FBAV|Line\/|Snapchat|TikTok|BytedanceWebview/i.test(ua)) {
+          setHidden("inAppBanner", false);
+        }
+      }
+
+      function bindEvents() {
+        bindClick("dismissInAppBtn", function () { setHidden("inAppBanner", true); });
+        bindClick("repairNowBtn", function () { repairApp(); });
+
+        bindClick("undoBtn", function () {
+          if (!UNDO_STACK.length) return;
+          state = normalizeState(UNDO_STACK.pop());
+          saveState();
+          renderAll();
+          byId("undoBtn").disabled = UNDO_STACK.length === 0;
+          say("Last change undone.");
+        });
+
+        // Low-Battery Quick Bar
+        bindClick("qbCalmBtn", function () {
+          switchTab("relationships");
+          startBreathing();
+          var card = byId("calmResetCard");
+          if (card && card.scrollIntoView) card.scrollIntoView({ behavior: "smooth" });
+        });
+        bindClick("qbCheckInBtn", function () {
+          doCheckInToday();
+          switchTab("sober");
+        });
+        bindClick("qbDoNextBtn", function () {
+          focusMode = true;
+          switchTab("steps");
+          renderSteps();
+        });
+
+        // Module Tabs
+        var tabBtns = document.querySelectorAll(".tab-btn");
+        for (var i = 0; i < tabBtns.length; i++) {
+          (function (btn) {
+            bindClick(btn, function () { switchTab(btn.getAttribute("data-tab")); });
+          })(tabBtns[i]);
+        }
+
+        // Starter Presets
+        var presetBtns = document.querySelectorAll(".preset-btn");
+        for (var k = 0; k < presetBtns.length; k++) {
+          (function (btn) {
+            bindClick(btn, function () {
+              var key = btn.getAttribute("data-preset");
+              if (!STARTER_PRESETS[key]) return;
+              pushUndo();
+              state.activePreset = key;
+              state.steps = STARTER_PRESETS[key].steps.map(function (t, idx) {
+                return { id: key + "_" + idx + "_" + Date.now(), text: t, done: false };
+              });
+              focusMode = false;
+              saveState();
+              renderSteps();
+              say("Loaded \"" + STARTER_PRESETS[key].label + "\" list.");
+            });
+          })(presetBtns[k]);
+        }
+
+        // One Step
+        bindClick("focusModeBtn", function () { focusMode = true; renderSteps(); });
+        bindClick("focusExitBtn", function () { focusMode = false; renderSteps(); });
+        bindClick("focusCompleteBtn", function () {
+          var next = state.steps.find(function (s) { return !s.done; });
+          if (!next) return;
+          pushUndo();
+          next.done = true;
+          saveState();
+          renderSteps();
+          say("Nice — one step done.");
+        });
+        bindClick("doneForTodayBtn", function () {
+          pushUndo();
+          state.steps.forEach(function (s) { s.done = true; });
+          saveState();
+          renderSteps();
+          say("Done for today. Rest well.");
+        });
+        bindSubmit("addStepForm", function () {
+          var txt = getVal("newStepInput").trim();
+          if (!txt) return;
+          pushUndo();
+          state.steps.push({ id: "s_" + Date.now(), text: txt, done: false });
+          setVal("newStepInput", "");
+          saveState();
+          renderSteps();
+          say("Added step.");
+        });
+
+        // Sober Days
+        bindClick("soberCheckInBtn", doCheckInToday);
+        bindClick("soberDayOneBtn", function () {
+          pushUndo();
+          state.sober.startDate = todayDateStr();
+          saveState();
+          renderSober();
+          say("Today set as Day 1.");
+        });
+        bindClick("soberEditStartBtn", function () {
+          setVal("startDateInput", state.sober.startDate);
+          setHidden("editStartBox", false);
+        });
+        bindClick("cancelStartDateBtn", function () { setHidden("editStartBox", true); });
+        bindClick("saveStartDateBtn", function () {
+          var v = getVal("startDateInput");
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return;
+          pushUndo();
+          state.sober.startDate = v;
+          saveState();
+          setHidden("editStartBox", true);
+          renderSober();
+          say("Start date updated.");
+        });
+        bindClick("soberResetOpenBtn", function () { setHidden("freshStartBox", false); });
+        bindClick("cancelFreshStartBtn", function () { setHidden("freshStartBox", true); });
+        bindClick("confirmFreshStartBtn", function () {
+          pushUndo();
+          var elapsed = computeElapsed(state.sober.startDate);
+          var note = getVal("freshStartNoteInput").trim();
+          if (elapsed.days > state.sober.longestDays) state.sober.longestDays = elapsed.days;
+          state.sober.pastStretches.unshift({ days: elapsed.days, endedAt: todayDateStr(), note: note });
+          state.sober.startDate = todayDateStr();
+          if (byId("freshStartWinChk") && byId("freshStartWinChk").checked) {
+            state.milestones.unshift({
+              id: "m_" + Date.now(),
+              text: "Chose a fresh start on " + todayDateStr(),
+              kind: "small",
+              done: true,
+              createdAt: nowShortStamp()
+            });
+          }
+          setVal("freshStartNoteInput", "");
+          setHidden("freshStartBox", true);
+          saveState();
+          renderSober();
+          renderMilestones();
+          say("Fresh start saved. Past stretches preserved.");
+        });
+
+        // Milestones
+        bindSubmit("addMilestoneForm", function () {
+          var text = getVal("milestoneTitleInput").trim();
+          if (!text) return;
+          pushUndo();
+          state.milestones.unshift({
+            id: "m_" + Date.now(),
+            text: text,
+            kind: getVal("milestoneKindSelect") === "big" ? "big" : "small",
+            done: false,
+            createdAt: nowShortStamp()
+          });
+          setVal("milestoneTitleInput", "");
+          saveState();
+          renderMilestones();
+          say("Milestone added.");
+        });
+
+        // Relationships & Breathing Reset
+        bindClick("startBreathBtn", startBreathing);
+        bindClick("stopBreathBtn", stopBreathing);
+        bindClick("saveRelBtn", function () {
+          pushUndo();
+          state.boundaries.rel1 = getVal("relNote1");
+          state.boundaries.rel2 = getVal("relNote2");
+          saveState();
+          say("Relationship boundaries saved.");
+        });
+
+        // Work Boundaries
+        bindClick("saveWorkBtn", function () {
+          pushUndo();
+          state.boundaries.work1 = getVal("workNote1");
+          state.boundaries.work2 = getVal("workNote2");
+          saveState();
+          say("Work boundaries saved.");
+        });
+
+        // Contacts
+        bindSubmit("contactForm", function () {
+          var name = getVal("contactNameInput").trim();
+          if (!name) return;
+          pushUndo();
+          var editId = getVal("contactEditId");
+          var item = {
+            id: editId || "c_" + Date.now(),
+            name: name,
+            role: getVal("contactRoleInput").trim(),
+            phone: getVal("contactPhoneInput").trim(),
+            note: getVal("contactNoteInput").trim()
+          };
+          if (editId) {
+            var idx = state.contacts.findIndex(function (c) { return c.id === editId; });
+            if (idx >= 0) state.contacts[idx] = item;
+          } else {
+            state.contacts.push(item);
+          }
+          setVal("contactEditId", "");
+          setVal("contactNameInput", "");
+          setVal("contactRoleInput", "");
+          setVal("contactPhoneInput", "");
+          setVal("contactNoteInput", "");
+          setText("saveContactBtn", "Add Contact");
+          setHidden("cancelContactEditBtn", true);
+          saveState();
+          renderContacts();
+          say(editId ? "Contact updated." : "Contact added.");
+        });
+        bindClick("cancelContactEditBtn", function () {
+          setVal("contactEditId", "");
+          setVal("contactNameInput", "");
+          setVal("contactRoleInput", "");
+          setVal("contactPhoneInput", "");
+          setVal("contactNoteInput", "");
+          setText("saveContactBtn", "Add Contact");
+          setHidden("cancelContactEditBtn", true);
+        });
+
+        // Share & Phone
+        bindClick("generateQrBtn", function () {
+          state.qrText = getVal("qrTextInput").trim();
+          saveState();
+          renderShare();
+          say("Scannable QR code updated.");
+        });
+        bindClick("copyQrLinkBtn", copyShareLink);
+        bindClick("printSheetBtn", function () { global.print(); });
+        bindClick("jumpToBackupBtn", function () {
+          switchTab("customize");
+          var el = byId("backupCard");
+          if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth" });
+        });
+
+        // Customize & Backup
+        bindClick("saveCustomBtn", function () {
+          pushUndo();
+          state.custom.soberLabel = getVal("customSoberLabel").trim() || "Sober Days";
+          state.custom.textSize = getVal("textSizeSelect") || "normal";
+          state.custom.highContrast = Boolean(byId("highContrastChk") && byId("highContrastChk").checked);
+          saveState();
+          applyPreferences();
+          say("Preferences saved.");
+        });
+        bindClick("exportJsonBtn", exportBackupJson);
+        bindClick("quickExportBackupBtn", exportBackupJson);
+        bindClick("importJsonFileBtn", function () {
+          var fi = byId("importFileInput");
+          if (fi) fi.click();
+        });
+        bind("importFileInput", "change", function () {
+          var fi = byId("importFileInput");
+          if (!fi || !fi.files || !fi.files[0]) return;
+          var reader = new FileReader();
+          reader.onload = function () {
+            try {
+              var parsed = JSON.parse(String(reader.result || "{}"));
+              pushUndo();
+              state = migrateState(parsed);
+              saveState();
+              renderAll();
+              say("Backup restored from file.");
+            } catch (_e) {
+              say("Could not read that JSON file.");
+            }
+          };
+          reader.readAsText(fi.files[0]);
+        });
+        bindClick("restoreTextBtn", function () {
+          var raw = getVal("backupTextArea").trim();
+          if (!raw) return;
+          try {
+            var parsed = JSON.parse(raw);
+            pushUndo();
+            state = migrateState(parsed);
+            saveState();
+            renderAll();
+            say("Backup restored from pasted JSON.");
+          } catch (_e) {
+            say("That text is not valid JSON.");
+          }
+        });
+
+        // Local Reset / Clear
+        bindClick("openResetConfirmBtn", function () { setHidden("resetConfirmBox", false); });
+        bindClick("cancelFullResetBtn", function () { setHidden("resetConfirmBox", true); });
+        bindClick("confirmFullResetBtn", function () {
+          deleteStorage(STORAGE_KEY);
+          state = createDefaultState();
+          UNDO_STACK = [];
+          byId("undoBtn").disabled = true;
+          saveState();
+          setHidden("resetConfirmBox", true);
+          renderAll();
+          say("All local data reset to fresh defaults.");
+        });
+
+        // PIN Lock
+        bindClick("setPinBtn", function () {
+          var pin = getVal("pinSetInput").trim();
+          if (pin.length < 4) {
+            say("Please enter at least 4 characters for your PIN.");
+            return;
+          }
+          state.custom.pinEnabled = true;
+          state.custom.pinHash = simpleHash(pin);
+          setVal("pinSetInput", "");
+          saveState();
+          renderCustomize();
+          say("Local PIN lock enabled.");
+        });
+        bindClick("disablePinBtn", function () {
+          state.custom.pinEnabled = false;
+          state.custom.pinHash = "";
+          saveState();
+          renderCustomize();
+          say("PIN lock disabled.");
+        });
+        bindClick("lockNowBtn", function () {
+          if (!state.custom.pinEnabled) {
+            say("Set a PIN first to lock.");
+            return;
+          }
+          setHidden("pinOverlay", false);
+        });
+        bindClick("pinUnlockBtn", function () {
+          var entered = getVal("pinUnlockInput").trim();
+          if (simpleHash(entered) === state.custom.pinHash) {
+            setVal("pinUnlockInput", "");
+            setText("pinErrorMsg", "");
+            setHidden("pinOverlay", true);
+          } else {
+            setText("pinErrorMsg", "Incorrect PIN. Try again.");
+          }
+        });
+
+        // Self-Test
+        bindClick("runSelfTestBtn", runSelfTest);
+      }
+
+      /* =====================================================================
+         8. BOOT SEQUENCE
+         ===================================================================== */
+      function boot() {
+        try {
+          var raw = readStorage(STORAGE_KEY);
+          if (raw) {
+            state = migrateState(JSON.parse(raw));
+          } else {
+            state = createDefaultState();
+            saveState();
+          }
+          bindEvents();
+          detectInAppBrowser();
+          renderAll();
+
+          if (state.custom.pinEnabled && state.custom.pinHash) {
+            setHidden("pinOverlay", false);
+          }
+
+          if (soberInterval) clearInterval(soberInterval);
+          soberInterval = setInterval(function () {
+            if (activeTab === "sober") renderSober();
+          }, 1000);
+        } catch (err) {
+          showErrorBanner("Boot recovered safely: " + (err && err.message ? err.message : String(err)));
+          repairApp();
+        }
+      }
+
+      global.byId = byId;
+      global.setText = setText;
+      global.setVal = setVal;
+      global.getVal = getVal;
+      global.setHidden = setHidden;
+      global.bind = bind;
+      global.bindClick = bindClick;
+      global.bindSubmit = bindSubmit;
+      global.safeSection = safeSection;
+      global.readStorage = readStorage;
+      global.writeStorage = writeStorage;
+      global.deleteStorage = deleteStorage;
+      global.cloneSafeState = cloneSafeState;
+      global.say = say;
+      global.pushUndo = pushUndo;
+      global.repairApp = repairApp;
+      global.boot = boot;
+      global.migrateState = migrateState;
+      global.normalizeState = normalizeState;
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", boot);
+      } else {
+        boot();
+      }
+    })(window);
+  </script>
+</body>
+</html>
